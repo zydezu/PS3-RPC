@@ -127,6 +127,11 @@ def run_loop(prepWork, gatherDetails, timer):
             _print_gather_output(gathered_output)
 
             if prepWork.config["show_only_in_game"] and not gatherDetails.isInGame:
+                # Clear any stale activity Discord is still showing
+                with contextlib.suppress(
+                    InvalidPipe, InvalidID, ResponseTimeout, RuntimeError
+                ):
+                    prepWork.RPC.clear()
                 print(
                     f"{C.GRAY}On XMB, skipping RPC update (show_only_in_game){C.RESET}"
                 )
