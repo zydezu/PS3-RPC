@@ -1,0 +1,10 @@
+[project]
+name = "ps3-rpc"
+version = "2.3.2"
+description = "A program to display what game you're playing on a homebrewed PS3 via your PC!"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = ["bs4", "pillow", "pypresence", "requests"]
+
+[tool.uv]
+package = false
