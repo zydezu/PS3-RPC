@@ -122,6 +122,23 @@ Options are grouped below the same way they're presented on the first-run setup 
 | `wait_seconds` | `30` | How often (in seconds) to refresh presence data (minimum 15) |
 | `hibernate_seconds` | `600` | How long (in seconds) to wait before retrying when PS3 is unreachable |
 
+#### Publishing to chat.boysare.moe
+
+PS3-RPC can publish to the [chat.boysare.moe](https://chat.boysare.moe) rich
+presence API instead of, or as well as, Discord. This works without a Discord
+client, e.g. on a headless machine. Create a token under **Settings → API** and
+set:
+
+| Key | Default | Description |
+|---|---|---|
+| `publisher` | `"discord"` | `"discord"` or `"chat"` |
+| `rpc_url` | `"https://chat.boysare.moe/api/rpc"` | RPC endpoint |
+| `rpc_token` | `""` | chat.boysare.moe API token |
+| `rpc_ttl` | `0` | Heartbeat lifetime in seconds; `0` uses three times `wait_seconds` |
+
+The same values can come from the environment: `NXAPI_PUBLISHER`, `RPC_URL`
+and `RPC_TOKEN`. Only `requests` is needed for the chat publisher.
+
 #### Connection
 | Key | Default | Description |
 |---|---|---|

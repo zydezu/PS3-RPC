@@ -1,9 +1,24 @@
 import contextlib
 import io
+import signal
 from time import sleep, time
 
-from pypresence import InvalidID, InvalidPipe, ResponseTimeout, ServerError
+try:
+    from pypresence import InvalidID, InvalidPipe, ResponseTimeout, ServerError
+except ImportError:  # chat-only installs don't need the Discord library
+    class InvalidPipe(Exception):
+        pass
 
+    class InvalidID(Exception):
+        pass
+
+    class ResponseTimeout(Exception):
+        pass
+
+    class ServerError(Exception):
+        pass
+
+from ps3rpc.chat_rpc import ChatRPCError
 from ps3rpc.config import _THERMAL_RE, SEPARATOR, PrepWork
 from ps3rpc.scraper import GatherDetails
 from ps3rpc.ui import C, clear, err, warn
@@ -48,8 +63,17 @@ def main():
         )
         return
 
+    # A service manager stop (SIGTERM) should clear the status too.
+    def stop(signum, frame):
+        raise KeyboardInterrupt
+
+    for name in ("SIGTERM", "SIGHUP"):
+        sig = getattr(signal, name, None)
+        if sig is not None:
+            signal.signal(sig, stop)
+
     try:
-        prepWork.connect_to_discord()
+        prepWork.connect_rpc()
         gatherDetails = GatherDetails(prepWork)
         timer = int(time()) if prepWork.config["show_timer"] else None
         run_loop(prepWork, gatherDetails, timer)
@@ -86,7 +110,9 @@ def run_loop(prepWork, gatherDetails, timer):
                     f"PS3 not found on network, closing RPC and hibernating "
                     f"{prepWork.config['hibernate_seconds']} seconds."
                 )
-                with contextlib.suppress(ResponseTimeout, InvalidPipe, RuntimeError):
+                with contextlib.suppress(
+                    ResponseTimeout, InvalidPipe, ChatRPCError, RuntimeError
+                ):
                     if not closed:
                         prepWork.RPC.clear()
                     prepWork.RPC.close()
@@ -94,7 +120,7 @@ def run_loop(prepWork, gatherDetails, timer):
                 sleep(float(prepWork.config["hibernate_seconds"]))
         else:
             if closed:
-                prepWork.connect_to_discord()
+                prepWork.connect_rpc()
                 timer = int(time()) if show_timer else None
                 prev_game = None
                 closed = False
@@ -129,7 +155,7 @@ def run_loop(prepWork, gatherDetails, timer):
             if prepWork.config["show_only_in_game"] and not gatherDetails.isInGame:
                 # Clear any stale activity Discord is still showing
                 with contextlib.suppress(
-                    InvalidPipe, InvalidID, ResponseTimeout, RuntimeError
+                    InvalidPipe, InvalidID, ResponseTimeout, ChatRPCError, RuntimeError
                 ):
                     prepWork.RPC.clear()
                 print(
@@ -182,13 +208,14 @@ def run_loop(prepWork, gatherDetails, timer):
                 prepWork.RPC.update(**rpc_kwargs)
             except (InvalidPipe, InvalidID):
                 prepWork.RPC.close()
-                prepWork.connect_to_discord()
-            except ServerError as e:
-                err(f"Discord rejected the RPC update: {e}")
-                print(
-                    f"{C.GRAY}If you have more than one instance of PS3-RPC "
-                    f"running, please close the others.{C.RESET}"
-                )
+                prepWork.connect_rpc()
+            except (ServerError, ChatRPCError) as e:
+                err(f"Could not publish the RPC update: {e}")
+                if prepWork.publisher() == "discord":
+                    print(
+                        f"{C.GRAY}If you have more than one instance of PS3-RPC "
+                        f"running, please close the others.{C.RESET}"
+                    )
 
             sleep(prepWork.config["wait_seconds"])
 
