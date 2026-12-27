@@ -156,7 +156,7 @@ jobs:
 
   macos_universal:
     name: Build macOS Universal
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     env:
       PYTHON_VERSION: "3.13.7"
     steps:
