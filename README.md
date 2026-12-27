@@ -173,7 +173,7 @@ and `RPC_TOKEN`. Only `requests` is needed for the chat publisher.
 | Key | Default | Description |
 |---|---|---|
 | `retro_covers` | `false` | Use game-specific covers for PS1/PS2 games |
-| `use_icon0` | `true` | Use the game's own `ICON0.PNG` (fetched from the PS3 and re-hosted on [uguu.se](https://uguu.se)) instead of GameTDB/dev app covers |
+| `use_icon0` | `true` | Use the game's own `ICON0.PNG` (fetched from the PS3 and re-hosted on [uguu.me](https://uguu.me)) instead of GameTDB/dev app covers |
 | `prefer_dev_app` | `false` | Use Discord dev app images instead of GameTDB covers |
 
 ### Using your own images

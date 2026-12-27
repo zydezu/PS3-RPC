@@ -272,7 +272,7 @@ class GatherDetails:
         _log("Cover:", f"{image_color}{self.image}{C.RESET}")
 
     def use_icon0(self):
-        """Fetch the game's ICON0.PNG from the PS3 and upload to uguu.se"""
+        """Fetch the game's ICON0.PNG from the PS3 and upload to uguu.me"""
         if self.titleID in self._icon0_cache:
             return self._icon0_cache[self.titleID]
 
@@ -297,7 +297,7 @@ class GatherDetails:
 
         try:
             upload = requests.post(
-                "https://uguu.se/upload?output=text",
+                "https://uguu.me/upload?output=text",
                 files={"files[]": ("ICON0.PNG", icon_bytes, "image/png")},
                 timeout=15,
             )
@@ -306,7 +306,7 @@ class GatherDetails:
             if not uploaded_url.startswith("http"):
                 raise ValueError(f"unexpected response: {uploaded_url!r}")
         except (requests.RequestException, ValueError) as e:
-            warn(f"Cover: upload to uguu.se failed ({type(e).__name__})")
+            warn(f"Cover: upload to uguu.me failed ({type(e).__name__})")
             return None
 
         ok(f"Cover: uploaded to {uploaded_url}")

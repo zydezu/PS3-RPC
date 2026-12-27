@@ -10,3 +10,4 @@ logo.png
 __pycache__
 uv.lock
 portable.txt
+*p6.py
